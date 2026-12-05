@@ -4,6 +4,8 @@ package com.rosan.installer.domain.engine.usecase
 
 import com.rosan.installer.core.bitmask.removeFlag
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
+import com.rosan.installer.data.security.virustotal.VirusTotalScanResult
+import com.rosan.installer.data.security.virustotal.VirusTotalScanner
 import com.rosan.installer.domain.engine.exception.InstallException
 import com.rosan.installer.domain.engine.model.error.InstallErrorType
 import com.rosan.installer.domain.engine.model.install.InstallEntity
@@ -50,6 +52,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import java.io.File
 import timber.log.Timber
 
 /**
@@ -64,6 +67,7 @@ class ProcessInstallationUseCase(
     private val capabilityProvider: DeviceCapabilityProvider,
     private val recordOperationHistory: RecordOperationHistoryUseCase,
     private val postInstallTaskProvider: PostInstallTaskProvider,
+    private val virusTotalScanner: VirusTotalScanner,
 ) {
     companion object {
         private const val MODULE_INSTALL_BANNER = """
@@ -109,6 +113,9 @@ class ProcessInstallationUseCase(
 
             // 2. Check profile policy before proceeding
             checkBlockedByProfile(config, analysisResults)
+
+            // 2b. Scan selected APKs with VirusTotal when enabled
+            scanWithVirusTotal(selected.map { it.app })
 
             // 3. Emit the 'Installing' state BEFORE blocking the thread
             Timber.d("installApp: Starting. AppLabel=$appLabel ($current/$total)")
@@ -210,6 +217,31 @@ class ProcessInstallationUseCase(
             }
         }
         emit(ProgressEntity.InstallSuccess)
+    }
+
+    /**
+     * Scans each selected APK with VirusTotal when the feature is enabled and an API key is set.
+     * Throws [InstallException] when VirusTotal reports detections. Scans that cannot finish
+     * (no network, invalid key, rate limit, timeout) are logged and skipped so they never block an install.
+     */
+    private suspend fun scanWithVirusTotal(apps: List<AppEntity>) {
+        if (!appSettingsRepo.getBoolean(BooleanSetting.VirusTotalScanEnabled, false).first()) return
+        val apiKey = appSettingsRepo.getString(StringSetting.VirusTotalApiKey).first()
+        if (apiKey.isBlank()) return
+
+        for (app in apps) {
+            if (app !is AppEntity.BaseEntity && app !is AppEntity.SplitEntity) continue
+            val path = app.data.sourcePath() ?: continue
+            when (val result = virusTotalScanner.scan(File(path), apiKey)) {
+                is VirusTotalScanResult.Detected -> throw InstallException(
+                    InstallErrorType.BLOCKED_BY_VIRUSTOTAL,
+                    "VirusTotal flagged ${app.packageName}: ${result.malicious} malicious, ${result.suspicious} suspicious",
+                )
+
+                is VirusTotalScanResult.Skipped -> Timber.w("VirusTotal scan skipped for ${app.packageName}: ${result.reason}")
+                VirusTotalScanResult.Clean -> Timber.d("VirusTotal scan clean for ${app.packageName}")
+            }
+        }
     }
 
     /**
