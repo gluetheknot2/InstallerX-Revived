@@ -33,6 +33,8 @@ data class AppPreferences(
     val showOPPOSpecial: Boolean,
     val checkAppSignature: Boolean,
     val checkSourceStamp: Boolean,
+    val virusTotalScanEnabled: Boolean = false,
+    val virusTotalApiKey: String = "",
     val showSignatureInfoOnMatch: Boolean,
     val showSignatureDetails: Boolean,
     val installerRequireBiometricAuth: BiometricAuthMode,

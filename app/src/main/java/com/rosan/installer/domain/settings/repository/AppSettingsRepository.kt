@@ -25,6 +25,7 @@ enum class StringSetting {
     CustomGithubProxyUrl,
     InstallerBiometricAuthMode,
     SmartAuthorizerCandidates,
+    VirusTotalApiKey,
 }
 
 enum class IntSetting {
@@ -96,6 +97,7 @@ enum class BooleanSetting {
     QuickOpenLSPosed,
     EnableFileLogging,
     UserSetLSPosedActive,
+    VirusTotalScanEnabled,
 }
 
 enum class NamedPackageListSetting {
