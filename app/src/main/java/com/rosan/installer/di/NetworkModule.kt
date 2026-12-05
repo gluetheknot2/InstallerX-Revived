@@ -2,6 +2,7 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.di
 
+import com.rosan.installer.data.security.virustotal.VirusTotalScanner
 import com.rosan.installer.data.session.resolver.OkHttpNetworkResolver
 import com.rosan.installer.data.updater.provider.InAppInstallProviderImpl
 import com.rosan.installer.data.updater.repository.OnlineUpdateRepositoryImpl
@@ -37,6 +38,7 @@ val networkModule = module {
     }
 
     singleOf(::OkHttpNetworkResolver) { bind<NetworkResolver>() }
+    singleOf(::VirusTotalScanner)
 }
 
 val updateModule = module {

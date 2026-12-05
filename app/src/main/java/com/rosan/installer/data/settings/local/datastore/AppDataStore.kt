@@ -40,6 +40,8 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
 
         // UI Related
         val UI_USE_BLUR = register(booleanPreferencesKey("ui_use_blur"), PreferenceValueType.BOOLEAN)
+        val VIRUSTOTAL_SCAN_ENABLED = register(booleanPreferencesKey("virustotal_scan_enabled"), PreferenceValueType.BOOLEAN)
+        val VIRUSTOTAL_API_KEY = register(stringPreferencesKey("virustotal_api_key"), PreferenceValueType.STRING)
         val THEME_MODE = register(stringPreferencesKey("theme_mode"), PreferenceValueType.STRING)
         val THEME_USE_AMOLED = register(booleanPreferencesKey("theme_use_amoled"), PreferenceValueType.BOOLEAN)
         val THEME_PALETTE_STYLE = register(stringPreferencesKey("theme_palette_style"), PreferenceValueType.STRING)
