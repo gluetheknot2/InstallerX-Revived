@@ -75,6 +75,8 @@ class AppSettingsRepositoryImpl(
             showOPPOSpecial = prefs[AppDataStore.DIALOG_SHOW_OPPO_SPECIAL] ?: false,
             checkAppSignature = prefs[AppDataStore.CHECK_APP_SIGNATURE] ?: true,
             checkSourceStamp = prefs[AppDataStore.CHECK_SOURCE_STAMP] ?: true,
+            virusTotalScanEnabled = prefs[AppDataStore.VIRUSTOTAL_SCAN_ENABLED] ?: false,
+            virusTotalApiKey = prefs[AppDataStore.VIRUSTOTAL_API_KEY] ?: "",
             showSignatureInfoOnMatch = prefs[AppDataStore.SHOW_SIGNATURE_INFO_ON_MATCH] ?: false,
             showSignatureDetails = prefs[AppDataStore.SHOW_SIGNATURE_DETAILS] ?: false,
             installerRequireBiometricAuth = BiometricAuthMode.fromValueOrDefault(
@@ -239,6 +241,7 @@ class AppSettingsRepositoryImpl(
         StringSetting.CustomGithubProxyUrl -> AppDataStore.CUSTOM_GITHUB_PROXY_URL
         StringSetting.InstallerBiometricAuthMode -> AppDataStore.INSTALLER_REQUIRE_BIOMETRIC_AUTH
         StringSetting.SmartAuthorizerCandidates -> AppDataStore.SMART_AUTHORIZER_CANDIDATES
+        StringSetting.VirusTotalApiKey -> AppDataStore.VIRUSTOTAL_API_KEY
     }
 
     private fun intKey(setting: IntSetting): Preferences.Key<Int> = when (setting) {
@@ -331,6 +334,7 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.CheckAppSignature -> AppDataStore.CHECK_APP_SIGNATURE
 
         BooleanSetting.CheckSourceStamp -> AppDataStore.CHECK_SOURCE_STAMP
+        BooleanSetting.VirusTotalScanEnabled -> AppDataStore.VIRUSTOTAL_SCAN_ENABLED
 
         BooleanSetting.ShowSignatureInfoOnMatch -> AppDataStore.SHOW_SIGNATURE_INFO_ON_MATCH
 
