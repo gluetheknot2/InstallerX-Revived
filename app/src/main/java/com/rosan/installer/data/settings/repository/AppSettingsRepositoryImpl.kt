@@ -338,6 +338,7 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.CheckAppSignature -> AppDataStore.CHECK_APP_SIGNATURE
 
         BooleanSetting.CheckSourceStamp -> AppDataStore.CHECK_SOURCE_STAMP
+
         BooleanSetting.VirusTotalScanEnabled -> AppDataStore.VIRUSTOTAL_SCAN_ENABLED
 
         BooleanSetting.ShowSignatureInfoOnMatch -> AppDataStore.SHOW_SIGNATURE_INFO_ON_MATCH

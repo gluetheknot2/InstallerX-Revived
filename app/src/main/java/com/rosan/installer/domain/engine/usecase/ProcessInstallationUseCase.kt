@@ -239,6 +239,7 @@ class ProcessInstallationUseCase(
                 )
 
                 is VirusTotalScanResult.Skipped -> Timber.w("VirusTotal scan skipped for ${app.packageName}: ${result.reason}")
+
                 VirusTotalScanResult.Clean -> Timber.d("VirusTotal scan clean for ${app.packageName}")
             }
         }
