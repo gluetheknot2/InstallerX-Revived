@@ -3,9 +3,9 @@
 package com.rosan.installer.domain.engine.usecase
 
 import com.rosan.installer.core.bitmask.removeFlag
-import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.data.security.virustotal.VirusTotalScanResult
 import com.rosan.installer.data.security.virustotal.VirusTotalScanner
+import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.engine.exception.InstallException
 import com.rosan.installer.domain.engine.model.error.InstallErrorType
 import com.rosan.installer.domain.engine.model.install.InstallEntity
@@ -48,11 +48,11 @@ import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.NamedPackageListSetting
 import com.rosan.installer.domain.settings.repository.SharedUidListSetting
 import com.rosan.installer.domain.settings.repository.StringSetting
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import java.io.File
 import timber.log.Timber
 
 /**
@@ -67,7 +67,7 @@ class ProcessInstallationUseCase(
     private val capabilityProvider: DeviceCapabilityProvider,
     private val recordOperationHistory: RecordOperationHistoryUseCase,
     private val postInstallTaskProvider: PostInstallTaskProvider,
-    private val virusTotalScanner: VirusTotalScanner,
+    private val virusTotalScanner: VirusTotalScanner = VirusTotalScanner(okhttp3.OkHttpClient()),
 ) {
     companion object {
         private const val MODULE_INSTALL_BANNER = """

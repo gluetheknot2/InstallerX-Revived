@@ -60,17 +60,15 @@ class VirusTotalScanner(private val client: OkHttpClient) {
         val sha256 = sha256Of(file)
 
         val lookup = get("$BASE_URL/files/$sha256", apiKey)
-        when (lookup.code) {
-            200 -> {
-                val stats = JSONObject(lookup.body)
-                    .optJSONObject("data")?.optJSONObject("attributes")?.optJSONObject("last_analysis_stats")
-                    ?: return VirusTotalScanResult.Skipped("No analysis stats returned")
-                return toResult(stats)
-            }
-            404 -> Unit // Unknown to VirusTotal: upload below
-            401, 403 -> return VirusTotalScanResult.Skipped("VirusTotal rejected the API key (HTTP ${lookup.code})")
-            429 -> return VirusTotalScanResult.Skipped("VirusTotal rate limit reached, try again later")
-            else -> return VirusTotalScanResult.Skipped("VirusTotal lookup failed (HTTP ${lookup.code})")
+        if (lookup.code == 200) {
+            val stats = JSONObject(lookup.body)
+                .optJSONObject("data")?.optJSONObject("attributes")?.optJSONObject("last_analysis_stats")
+                ?: return VirusTotalScanResult.Skipped("No analysis stats returned")
+            return toResult(stats)
+        }
+        if (lookup.code != 404) {
+            // 404 means unknown to VirusTotal, so the file is uploaded below
+            return VirusTotalScanResult.Skipped(lookupFailureReason(lookup.code))
         }
 
         val uploadUrl = if (file.length() > DIRECT_UPLOAD_LIMIT) requestLargeUploadUrl(apiKey) else "$BASE_URL/files"
@@ -119,6 +117,12 @@ class VirusTotalScanner(private val client: OkHttpClient) {
             }
         }
         return VirusTotalScanResult.Skipped("Analysis did not finish in time")
+    }
+
+    private fun lookupFailureReason(code: Int): String = when (code) {
+        401, 403 -> "VirusTotal rejected the API key (HTTP $code)"
+        429 -> "VirusTotal rate limit reached, try again later"
+        else -> "VirusTotal lookup failed (HTTP $code)"
     }
 
     private fun toResult(stats: JSONObject): VirusTotalScanResult {
